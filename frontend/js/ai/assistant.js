@@ -99,8 +99,13 @@ export function mountAssistant({ onApplied }) {
         return;
       }
       const undo = button('Undo', QUIET);
-      undo.addEventListener('click', () => {
-        onApplied(restoreDraft(before));
+      undo.addEventListener('click', async () => {
+        try {
+          onApplied(await restoreDraft(before));
+        } catch (error) {
+          say(`Could not undo the change: ${error.message}`);
+          return;
+        }
         card.hidden = true;
         say('Change undone.');
         tellVoice('The customer undid the change. The design is back to how it was.');

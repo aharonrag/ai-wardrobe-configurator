@@ -7,19 +7,30 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.ai.agent import AgentModel
 from app.ai.openai_provider import OpenAIAgentModel
-from app.api import assistant, designs, health
+from app.api import assistant, designs, health, requests
 from app.core.config import Settings, get_settings
 from app.core.rate_limit import RateLimiter
+from app.db.store import DraftStore, InMemoryStore, SupabaseStore
 from app.schemas.response import ApiResponse
 
 
 def create_app(settings: Settings | None = None, agent_model: AgentModel | None = None,
-               http_client: httpx.Client | None = None) -> FastAPI:
+               http_client: httpx.Client | None = None, store: DraftStore | None = None) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(title="AI Wardrobe Configurator API")
     app.state.settings = settings
     app.state.http = http_client or httpx.Client()
     app.state.ai_limiter = RateLimiter(settings.ai_requests_per_minute)
+    app.state.draft_limiter = RateLimiter(settings.drafts_per_minute)
+    app.state.submission_limiter = RateLimiter(settings.submissions_per_minute)
+    if store is None:
+        if settings.supabase_url and settings.supabase_secret_key:
+            store = SupabaseStore(app.state.http, settings.supabase_url, settings.supabase_secret_key)
+        elif settings.environment == "production":
+            raise RuntimeError("SUPABASE_URL and SUPABASE_SECRET_KEY are required in production")
+        else:
+            store = InMemoryStore()
+    app.state.store = store
     # The assistant is enabled only when a key is configured (or a model is injected, as tests do).
     if agent_model is None and settings.openai_api_key:
         agent_model = OpenAIAgentModel(app.state.http, settings.openai_api_key, settings.agent_model)
@@ -52,6 +63,7 @@ def create_app(settings: Settings | None = None, agent_model: AgentModel | None 
 
     app.include_router(health.router, prefix="/api")
     app.include_router(designs.router, prefix="/api")
+    app.include_router(requests.router, prefix="/api")
     app.include_router(assistant.router, prefix="/api")
     return app
 

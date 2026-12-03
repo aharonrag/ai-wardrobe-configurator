@@ -17,7 +17,7 @@ def test_health_returns_ok_in_standard_envelope():
     assert response.status_code == 200
     assert response.json() == {
         "success": True,
-        "data": {"status": "ok", "environment": "test"},
+        "data": {"status": "ok", "environment": "test", "storage": "memory"},
         "error": None,
     }
 

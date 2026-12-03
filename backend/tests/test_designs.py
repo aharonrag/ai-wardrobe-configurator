@@ -90,8 +90,9 @@ def test_post_designs_returns_design_in_envelope():
     body = response.json()
     assert response.status_code == 200
     assert body["success"] is True
-    assert body["data"]["dimensions_mm"] == {"width": 2400, "height": 2400, "depth": 600}
-    assert len(body["data"]["components"]) > 10
+    assert body["data"]["design"]["dimensions_mm"] == {"width": 2400, "height": 2400, "depth": 600}
+    assert len(body["data"]["design"]["components"]) > 10
+    assert len(body["data"]["session_token"]) >= 40
 
 
 @pytest.mark.parametrize(

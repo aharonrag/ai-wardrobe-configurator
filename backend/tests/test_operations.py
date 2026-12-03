@@ -168,7 +168,7 @@ def test_catalog_endpoint_lists_what_the_editor_can_use():
 
 
 def test_operations_endpoint_round_trip():
-    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump(), "template": "empty"}).json()["data"]
+    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump(), "template": "empty"}).json()["data"]["design"]
 
     response = client.post("/api/designs/operations", json={
         "design": design, "operations": [{"op": "add_component", "type": "drawer", "bay": 0, "y_mm": 0}]})
@@ -179,7 +179,7 @@ def test_operations_endpoint_round_trip():
 
 
 def test_operations_endpoint_reports_domain_errors_as_400():
-    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump()}).json()["data"]
+    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump()}).json()["data"]["design"]
 
     response = client.post("/api/designs/operations", json={
         "design": design, "operations": [{"op": "remove_component", "id": "ghost"}]})
@@ -189,7 +189,7 @@ def test_operations_endpoint_reports_domain_errors_as_400():
 
 
 def test_operations_endpoint_rejects_unknown_operation_types():
-    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump()}).json()["data"]
+    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump()}).json()["data"]["design"]
 
     response = client.post("/api/designs/operations", json={"design": design, "operations": [{"op": "drop_database"}]})
 
@@ -197,7 +197,7 @@ def test_operations_endpoint_rejects_unknown_operation_types():
 
 
 def test_a_tampered_draft_is_refused_instead_of_crashing():
-    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump()}).json()["data"]
+    design = client.post("/api/designs", json={"wardrobe_type": "hinged", "dimensions_mm": DIMS.model_dump()}).json()["data"]["design"]
     shelf = next(c for c in design["components"] if c["type"] == "shelf")
     shelf["compartment"] = 99
 

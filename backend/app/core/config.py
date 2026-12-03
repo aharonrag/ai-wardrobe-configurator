@@ -18,6 +18,14 @@ class Settings(BaseSettings):
     agent_model: str = "gpt-5.6-terra"
     ai_requests_per_minute: int = 20
 
+    # Supabase. The secret key is server-only. Without both values drafts live in process memory
+    # (fine for local runs and tests, refused in production).
+    supabase_url: str | None = None
+    supabase_secret_key: str | None = None
+    draft_ttl_days: int = 30
+    drafts_per_minute: int = 30
+    submissions_per_minute: int = 5
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
